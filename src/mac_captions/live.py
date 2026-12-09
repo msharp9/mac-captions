@@ -85,7 +85,7 @@ def _resolve_model_path() -> str:
             file=sys.stderr,
             flush=True,
         )
-        raise SystemExit(1)
+        raise SystemExit(1) from None
 
 
 # ---------------------------------------------------------------------------
@@ -96,7 +96,7 @@ def _resolve_model_path() -> str:
 # inside the sd.RawInputStream context and running _segmenter_loop on the same
 # thread.  The transformers backend has no such constraint but is unaffected.
 # ---------------------------------------------------------------------------
-def _segmenter_loop(backend, frame_queue: queue.Queue) -> None:  # noqa: ANN001
+def _segmenter_loop(backend, frame_queue: queue.Queue) -> None:
     vad = webrtcvad.Vad(VAD_AGGRESSIVENESS)
     segmenter = VadSegmenter()
     segment_n = 0
@@ -143,7 +143,7 @@ def run() -> None:
     frame_queue: queue.Queue = queue.Queue()
     state = {"leftover": b""}
 
-    def audio_callback(indata, frames: int, time, status) -> None:  # noqa: ANN001
+    def audio_callback(indata, frames: int, time, status) -> None:
         if status:
             print(f"[audio] {status}", file=sys.stderr, flush=True)
         new_frames, state["leftover"] = chunk_audio(bytes(indata), state["leftover"], FRAME_BYTES)

@@ -3,16 +3,25 @@ name = "mac-captions"
 version = "0.1.0"
 description = "Live English speech → Spanish captions on macOS using Granite Speech 4.1 (MLX on Apple Silicon, llama.cpp GGUF on Intel)"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 
 [project.scripts]
 mac-captions = "mac_captions.live:run"
 
+[dependency-groups]
+dev = [
+    "numpy>=2.0",
+    "pytest>=9.0.3",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.15.12",
+]
+
 [tool.ruff]
+target-version = "py314"
 line-length = 120
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I"]
+extend-select = ["E", "W", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
@@ -30,7 +39,7 @@ omit = [
 ]
 
 [tool.coverage.report]
-fail_under = 80
+fail_under = 95
 
 # ---------------------------------------------------------------------------
 # Pixi — package manager / environment.
@@ -41,7 +50,7 @@ fail_under = 80
 #                              inference than PyTorch CPU float32
 #
 # conda-forge provides PyTorch for Intel macOS (osx-64), which PyPI no longer
-# does (PyPI caps Intel-Mac torch at 2.2.2).  conda-forge ships py312 PyTorch
+# does (PyPI caps Intel-Mac torch at 2.2.2).  conda-forge ships py314 PyTorch
 # builds for BOTH osx-64 and osx-arm64.  conda-forge also ships an
 # Accelerate-optimized llama.cpp build for osx-64 (satisfies b9045 requirement).
 #
@@ -59,10 +68,10 @@ platforms = [
 
 # Native deps from conda-forge — available on both platforms.
 # pytorch/torchaudio are left unpinned: Pixi solves each platform independently
-# (sharing only python 3.12), so the solver picks a compatible py312 pair for each.
+# (sharing only python 3.14), so the solver picks a compatible py314 pair for each.
 # torchaudio is required by transformers' GraniteSpeechFeatureExtractor.
 [tool.pixi.dependencies]
-python = "3.12.*"
+python = "3.14.*"
 pytorch = "*"
 torchaudio = "*"
 transformers = ">=4.52"

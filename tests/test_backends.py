@@ -87,3 +87,44 @@ def test_autodetect_unknown_arch(monkeypatch):
         from mac_captions.backends import detect_backend
 
         assert detect_backend() == "llamacpp"
+
+
+def test_resolve_language_default(monkeypatch):
+    from mac_captions.backends import _resolve_language
+
+    monkeypatch.delenv("MAC_CAPTIONS_LANG", raising=False)
+    assert _resolve_language() == ("es", "Spanish")
+
+
+def test_resolve_language_supported_code_is_normalised(monkeypatch):
+    from mac_captions.backends import _resolve_language
+
+    monkeypatch.setenv("MAC_CAPTIONS_LANG", " DE ")
+    assert _resolve_language() == ("de", "German")
+
+
+def test_resolve_language_unknown_falls_back_with_warning(monkeypatch, capsys):
+    from mac_captions.backends import _resolve_language
+
+    monkeypatch.setenv("MAC_CAPTIONS_LANG", "xx")
+    assert _resolve_language() == ("es", "Spanish")
+    assert "unknown MAC_CAPTIONS_LANG" in capsys.readouterr().err
+
+
+def test_load_backend_dispatches_on_detected_name():
+    import mac_captions.backends as mod
+
+    for name, cls_name in [
+        ("mlx", "MlxBackend"),
+        ("llamacpp", "LlamaCppBackend"),
+        ("transformers", "TransformersBackend"),
+    ]:
+        with (
+            patch.object(mod, "detect_backend", return_value=name),
+            patch.object(mod, cls_name) as backend_cls,
+        ):
+            assert mod.load_backend("model-path") is backend_cls.return_value
+            if name == "llamacpp":
+                backend_cls.assert_called_once_with()
+            else:
+                backend_cls.assert_called_once_with("model-path")

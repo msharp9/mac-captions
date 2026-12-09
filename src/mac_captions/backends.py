@@ -174,7 +174,7 @@ def _resolve_gguf_files() -> tuple[str, str]:  # pragma: no cover
                 file=sys.stderr,
                 flush=True,
             )
-            raise SystemExit(1)
+            raise SystemExit(1) from None
 
     gguf_path = os.path.join(snap_dir, gguf_filename)
     mmproj_path = os.path.join(snap_dir, MMPROJ_FILE)
@@ -370,11 +370,10 @@ class LlamaCppBackend:  # pragma: no cover
             try:
                 with urllib.request.urlopen(health_url, timeout=2) as resp:
                     body = json.loads(resp.read())
-                    if body.get("status") in ("ok", "loading model"):
-                        if body.get("status") == "ok":
-                            print("[llamacpp] server ready.", file=sys.stderr, flush=True)
-                            return
-            except (urllib.error.URLError, OSError, json.JSONDecodeError):
+                    if body.get("status") == "ok":
+                        print("[llamacpp] server ready.", file=sys.stderr, flush=True)
+                        return
+            except urllib.error.URLError, OSError, json.JSONDecodeError:
                 pass
 
             now = time.monotonic()
