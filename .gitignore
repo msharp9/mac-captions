@@ -189,3 +189,6 @@ granite-spike/
 *.aiff
 *.wav
 output*.txt
+
+# Worktrees
+.worktrees/
