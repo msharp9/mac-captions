@@ -1,5 +1,11 @@
 # Changes here will be overwritten by Copier
-_commit: v0.1.2
+_commit: v0.4.0
 _src_path: https://github.com/msharp9/copy-pasta.git
+auto_update: true
+backend: none
 description: Automatically display captions and subtitles at the bottom of your mac
+dockerfile: false
+frontend: none
 name: mac-captions
+project_type: python
+use_beads: false

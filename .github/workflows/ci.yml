@@ -7,26 +7,51 @@ name: CI
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    # The pixi workspace only supports macOS (osx-64 / osx-arm64), so CI must
-    # run on macOS. macos-13 is Intel (osx-64); macos-14 is Apple Silicon
-    # (osx-arm64). setup-pixi auto-detects the host platform.
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-14]  # Removed macos-13 since github runners do not run 
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.14"
+      - name: Install dependencies
+        run: uv sync --group dev
+      - name: Run git hooks
+        uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+
+  pixi:
+    # The pixi workspace only supports macOS (osx-64 / osx-arm64), so CI must
+    # run on macOS. macos-14 is Apple Silicon (osx-arm64); GitHub no longer
+    # offers Intel runners.
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install pixi
-        uses: prefix-dev/setup-pixi@v0.9.6
+        uses: prefix-dev/setup-pixi@5185adfbffb4bd703da3010310260805d89ebb11 # v0.9.6
         with:
           pixi-version: latest
           manifest-path: pyproject.toml
-      - name: Run Format and Lint Checks
-        run: |
-          pixi run ruff check .
-          pixi run ruff format --check .
       - name: Run tests
         run: pixi run test
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan the git history for secrets
+        run: >-
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo"
+          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --verbose
