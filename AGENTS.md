@@ -13,6 +13,10 @@ mac-captions: Automatically display captions and subtitles at the bottom of your
   it or anywhere else.
 - **No comments in code.** Names and structure carry the meaning. A comment is only for something the
   code can't say, such as a workaround for an upstream bug, and has to justify itself.
+- **Docstrings are documentation, not comments.** Give public modules, classes and functions
+  docstrings that Sphinx autodoc can render (reStructuredText fields such as `:param:` and
+  `:returns:`), with examples written as doctests (`>>>`). The tests don't collect them by default;
+  check them with `uv run pytest --doctest-modules src`. Keep them accurate: they're part of the code.
 - **Keep notes in the issue tracker, not docs.** Docs are for users:
   short and succinct.
 - **Record decisions that are expensive to reverse as ADRs** in `docs/decisions/` with the `write-adr`
