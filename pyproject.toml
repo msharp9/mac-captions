@@ -13,6 +13,7 @@ dev = [
     "numpy>=2.0",
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.8.0",
     "ruff>=0.15.12",
 ]
 
@@ -26,7 +27,7 @@ extend-select = ["E", "W", "I", "UP", "B", "SIM"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 minversion = "6.0"
-addopts = "--cov=src --cov-report=term-missing"
+addopts = "-n auto --cov=src --cov-report=term-missing"
 testpaths = [
     "tests",
 ]
