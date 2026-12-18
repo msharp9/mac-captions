@@ -20,7 +20,6 @@ mac-captions: Automatically display captions and subtitles at the bottom of your
   skill from [msharp9/sharp-skills](https://github.com/msharp9/sharp-skills).
 - **Every PR gets an independent review** before merge, with the `review-pr` skill from
   [msharp9/sharp-skills](https://github.com/msharp9/sharp-skills).
-<<<<<<< before updating
 
 ## Commands
 
@@ -33,5 +32,3 @@ uv run ruff format       # format
 
 The runtime environment (PyTorch, MLX, audio libraries) is managed by pixi: `pixi install`, `pixi run test`,
 `pixi run captions`. The Swift package (`Package.swift`, `Sources/`) is built separately.
-=======
->>>>>>> after updating

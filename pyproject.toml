@@ -80,6 +80,7 @@ huggingface_hub = "*"
 numpy = "*"
 pytest = "*"
 pytest-cov = "*"
+pytest-xdist = "*"
 ruff = "*"
 
 # Prebuilt wheels simplest sourced from PyPI (cross-platform).
