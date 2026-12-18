@@ -4,24 +4,20 @@ mac-captions: Automatically display captions and subtitles at the bottom of your
 
 ## Conventions
 
-- **Pin third-party code by commit SHA**, with the version in a trailing comment: GitHub Actions `uses:`
-  and prek `rev`. A tag can be moved to point at different code; a SHA can't. zizmor enforces
-  this for workflows. Dependabot updates the workflow pins; update hook revs with
-  `uvx prek autoupdate --freeze`.
 - **Work in a git worktree on its own branch** and open a PR for every change. Other sessions may share
   this checkout. Put worktrees in `.worktrees/<branch>` inside this repo (it's gitignored), never beside
   it or anywhere else.
 - **No comments in code.** Names and structure carry the meaning. A comment is only for something the
   code can't say, such as a workaround for an upstream bug, and has to justify itself.
-- **Keep notes in the issue tracker, not docs.** Docs are for users:
-  short and succinct.
+- **Docstrings are documentation, not comments**: write them for Sphinx autodoc, with doctest examples
+  (`uv run pytest --doctest-modules src`).
+- **Tests run in parallel** (pytest-xdist), so keep each one independent and write files under
+  `tmp_path`, never into the checkout. `uv run pytest -n 0` runs them serially, e.g. with `--pdb`.
+- **Pin third-party code by commit SHA** with the version in a trailing comment; update prek revs with
+  `uvx prek autoupdate --freeze`.
+- **Keep notes in the issue tracker, not docs.** Docs are for users.
 - **Record decisions that are expensive to reverse as ADRs** in `docs/decisions/` with the `write-adr`
   skill from [msharp9/sharp-skills](https://github.com/msharp9/sharp-skills).
-- **Test coverage stays at 95% or above.** `uv run pytest` fails below it (`fail_under` in
-  `pyproject.toml`).
-- **Everything is linted and formatted.** The hooks in `prek.toml` are the source of
-  truth: run `uvx prek run --all-files`; CI runs the same hooks, and also scans the whole git
-  history with gitleaks, since the commit hook only sees staged changes.
 - **Every PR gets an independent review** before merge, with the `review-pr` skill from
   [msharp9/sharp-skills](https://github.com/msharp9/sharp-skills).
 
