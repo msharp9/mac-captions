@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier
-_commit: v0.6.1
+_commit: v0.7.1
 _src_path: https://github.com/msharp9/copy-pasta.git
 auto_update: true
 backend: none
@@ -8,4 +8,5 @@ dockerfile: false
 frontend: none
 name: mac-captions
 project_type: python
+self_hosted: false
 use_beads: false
